@@ -1,0 +1,99 @@
+<template>
+<style>
+  #root { position: absolute; inset: 0; background: #1a0912; overflow: hidden; }
+  #s2-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .s2-card {
+    position: absolute;
+    left: 100px;
+    right: 160px;
+    background: rgba(20, 12, 28, 0.94);
+    border: 3px solid #ff3366;
+    border-radius: 18px;
+    padding: 14px 20px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    box-shadow: 0 12px 35px rgba(255, 51, 102, 0.45);
+  }
+  .s2-card span { color: #f5c518; font-family: 'Archivo Black', sans-serif; display: block; font-size: 28px; }
+  #s2-c1 { top: 390px; }
+  #s2-c2 { top: 510px; border-color: #f5c518; }
+</style>
+
+<div id="root" data-composition-id="scene2" data-width="1080" data-height="1920">
+  <canvas id="s2-canvas" width="1080" height="1920"></canvas>
+  <div id="s2-c1" class="s2-card">
+    <span>🍕 ORDER CONFIRMED</span>
+    40 Large Pizzas (-$600.00)
+  </div>
+  <div id="s2-c2" class="s2-card">
+    <span>💼 BOSS MESSAGE</span>
+    "Did you just QUIT by email?!"
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById("s2-canvas");
+  const ctx = canvas.getContext("2d");
+
+  const pizzas = [
+    { x: 160, speed: 460, rot: -0.2 },
+    { x: 820, speed: 520, rot: 0.25 },
+    { x: 240, speed: 390, rot: 0.15 },
+    { x: 760, speed: 490, rot: -0.18 }
+  ];
+
+  function renderAt(t) {
+    // Red emergency siren background
+    const pulse = 0.5 + 0.5 * Math.sin(t * 10);
+    const bg = ctx.createRadialGradient(540, 820, 60, 540, 960, 1000);
+    bg.addColorStop(0, `rgba(190, 25, 65, ${0.45 + 0.25 * pulse})`);
+    bg.addColorStop(1, "#12060c");
+    ctx.fillStyle = "#12060c";
+    ctx.fillRect(0, 0, 1080, 1920);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Falling cartoon pizza boxes in background
+    pizzas.forEach((p, idx) => {
+      const y = ((t * p.speed + idx * 320) % 1600) - 120;
+      ctx.save();
+      ctx.translate(p.x, y);
+      ctx.rotate(p.rot + t * 0.8);
+      ctx.fillStyle = "#e8b878";
+      ctx.fillRect(-75, -22, 150, 44);
+      ctx.fillStyle = "#e11d48";
+      ctx.fillRect(-40, -14, 80, 28);
+      ctx.restore();
+    });
+
+    // Character screaming with hands on head when Hero speaks (t > 3.9)
+    const screaming = t > 3.9;
+    window.drawHeroCharacter(ctx, {
+      cx: 540,
+      cy: 890,
+      scale: screaming ? 1.22 : 1.15,
+      mood: "panic",
+      lookX: Math.sin(t * 12) * 0.5,
+      lookY: -0.2,
+      mouthOpen: screaming ? 0.95 : 0.4,
+      browLift: 0.9,
+      sweat: 1.0,
+      shakeX: screaming ? Math.sin(t * 45) * 10 : 0,
+      shakeY: screaming ? Math.cos(t * 38) * 6 : 0,
+      hands: "head"
+    });
+  }
+
+  window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+  renderAt(0);
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#s2-c1", { x: -300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 0.2);
+  tl.fromTo("#s2-c2", { x: 300, opacity: 0 }, { x: 0, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 1.8);
+  window.__timelines["scene2"] = tl;
+})();
+</script>
+</template>

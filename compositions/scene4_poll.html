@@ -1,0 +1,150 @@
+<template>
+<style>
+  #root { position: absolute; inset: 0; background: #100d24; overflow: hidden; }
+  #s4-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .p4-title {
+    position: absolute;
+    top: 390px;
+    left: 100px;
+    right: 160px;
+    text-align: center;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 48px;
+    color: #ffffff;
+    text-shadow: 0 6px 20px rgba(0,0,0,0.85);
+  }
+  .p4-title span { color: #f5c518; }
+  .p4-cards {
+    position: absolute;
+    top: 485px;
+    left: 100px;
+    right: 160px;
+    height: 360px;
+    display: flex;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .p4-card {
+    flex: 1;
+    border-radius: 26px;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.6);
+    border: 5px solid #ffffff;
+  }
+  .p4-card-a { background: linear-gradient(160deg, #1b5e9e 0%, #0d3258 100%); border-color: #00f5d4; }
+  .p4-card-b { background: linear-gradient(160deg, #b8293d 0%, #6d101d 100%); border-color: #f5c518; }
+  .p4-badge { background: #111111; color: #f5c518; font-family: 'Archivo Black', sans-serif; font-size: 28px; padding: 6px 18px; border-radius: 999px; }
+  .p4-icon { font-size: 64px; line-height: 1; }
+  .p4-opt-title { font-family: 'Archivo Black', sans-serif; font-size: 30px; color: #ffffff; line-height: 1.15; }
+  .p4-opt-sub { font-family: 'Inter', sans-serif; font-size: 28px; color: #f0f0f0; line-height: 1.2; }
+  .p4-vs {
+    position: absolute;
+    top: 630px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    background: #f5c518;
+    color: #111111;
+    border: 5px solid #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 32px;
+    z-index: 10;
+  }
+  .p4-comment-bar {
+    position: absolute;
+    top: 880px;
+    left: 110px;
+    right: 170px;
+    background: rgba(255,255,255,0.96);
+    border-radius: 999px;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 28px;
+    color: #111111;
+  }
+  .p4-post-btn { background: #c8233f; color: #ffffff; padding: 8px 18px; border-radius: 999px; font-size: 28px; }
+</style>
+
+<div id="root" data-composition-id="scene4" data-width="1080" data-height="1920">
+  <canvas id="s4-canvas" width="1080" height="1920"></canvas>
+  <div id="p4-title" class="p4-title">WHAT HAPPENS <span>NEXT?</span></div>
+
+  <div class="p4-cards">
+    <div id="p4-a" class="p4-card p4-card-a">
+      <div class="p4-badge">OPTION A</div>
+      <div class="p4-icon" data-layout-ignore="true">😈</div>
+      <div class="p4-opt-title">LET AI HIT SEND</div>
+      <div class="p4-opt-sub">Risk it all!</div>
+    </div>
+
+    <div id="p4-b" class="p4-card p4-card-b">
+      <div class="p4-badge">OPTION B</div>
+      <div class="p4-icon" data-layout-ignore="true">🔨</div>
+      <div class="p4-opt-title">SMASH PHONE</div>
+      <div class="p4-opt-sub">Save dignity!</div>
+    </div>
+  </div>
+
+  <div id="p4-vs" class="p4-vs">OR</div>
+
+  <div id="p4-comment" class="p4-comment-bar">
+    <span>💬 COMMENT A OR B!</span>
+    <span class="p4-post-btn">PART 2</span>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById("s4-canvas");
+  const ctx = canvas.getContext("2d");
+
+  function renderAt(t) {
+    const bg = ctx.createRadialGradient(540, 960, 80, 540, 960, 1000);
+    bg.addColorStop(0, "#24194a");
+    bg.addColorStop(1, "#0b091a");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Character peeking below poll cards looking left & right in terror!
+    window.drawHeroCharacter(ctx, {
+      cx: 540,
+      cy: 1460,
+      scale: 0.95,
+      mood: "terror",
+      lookX: Math.sin(t * 3.5) * 0.9,
+      lookY: -0.7,
+      mouthOpen: 0.55,
+      browLift: 0.9,
+      sweat: 1.0,
+      hands: "head"
+    });
+  }
+
+  window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+  renderAt(0);
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#p4-title", { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(2)" }, 0.1);
+  tl.fromTo("#p4-a", { x: -300, opacity: 0, rotation: -6 }, { x: 0, opacity: 1, rotation: -2, duration: 0.45, ease: "back.out(1.6)" }, 0.35);
+  tl.fromTo("#p4-b", { x: 300, opacity: 0, rotation: 6 }, { x: 0, opacity: 1, rotation: 2, duration: 0.45, ease: "back.out(1.6)" }, 0.5);
+  tl.fromTo("#p4-vs", { scale: 0, rotation: -90 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(2.2)" }, 0.75);
+  tl.fromTo("#p4-comment", { y: 80, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: "back.out(1.6)" }, 1.0);
+  tl.to("#p4-vs", { scale: 1.15, duration: 0.45, repeat: 10, yoyo: true, ease: "sine.inOut" }, 1.4);
+  window.__timelines["scene4"] = tl;
+})();
+</script>
+</template>

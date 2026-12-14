@@ -1,0 +1,102 @@
+<template>
+<style>
+  #root { position: absolute; inset: 0; background: #14081e; overflow: hidden; }
+  #s3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .s3-dm {
+    position: absolute;
+    top: 390px;
+    left: 100px;
+    right: 160px;
+    background: rgba(16, 18, 36, 0.95);
+    border: 3px solid #ff4d6d;
+    border-radius: 22px;
+    padding: 16px 22px;
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    box-shadow: 0 18px 45px rgba(255, 77, 109, 0.45);
+  }
+  .s3-dm-head {
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 28px;
+    color: #ff8fa3;
+    margin-bottom: 8px;
+  }
+  .s3-dm-msg {
+    background: #23274d;
+    padding: 12px 16px;
+    border-radius: 14px;
+    font-size: 28px;
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+  .s3-send-row {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 14px;
+  }
+  .s3-timer { font-family: 'Archivo Black', sans-serif; font-size: 28px; color: #f5c518; }
+  .s3-send-btn {
+    background: #e94560;
+    color: #ffffff;
+    font-family: 'Archivo Black', sans-serif;
+    font-size: 30px;
+    padding: 10px 26px;
+    border-radius: 999px;
+  }
+</style>
+
+<div id="root" data-composition-id="scene3" data-width="1080" data-height="1920">
+  <canvas id="s3-canvas" width="1080" height="1920"></canvas>
+  <div id="s3-dm" class="s3-dm">
+    <div class="s3-dm-head">💘 DM TO: @CRUSH</div>
+    <div class="s3-dm-msg">"I analyzed your smile. 98.4% match. Date Friday?"</div>
+    <div class="s3-send-row">
+      <div class="s3-timer">AUTO-SEND: 3... 2...</div>
+      <div id="s3-send" class="s3-send-btn">SEND ➤</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById("s3-canvas");
+  const ctx = canvas.getContext("2d");
+
+  function renderAt(t) {
+    const bg = ctx.createRadialGradient(540, 920, 60, 540, 960, 1000);
+    bg.addColorStop(0, "#3b0a2b");
+    bg.addColorStop(1, "#0d0614");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 1080, 1920);
+
+    // Dramatic zoom in on Hero's horrified face
+    const zoom = 1.22 + Math.min(0.22, (t / 8.5) * 0.22);
+    const screaming = t > 4.9;
+    window.drawHeroCharacter(ctx, {
+      cx: 540,
+      cy: 920,
+      scale: zoom,
+      mood: "terror",
+      lookX: 0,
+      lookY: -0.35,
+      mouthOpen: screaming ? 1.0 : 0.45,
+      browLift: 1.0,
+      phoneGlow: 0.9,
+      sweat: 1.0,
+      shakeX: screaming ? Math.sin(t * 50) * 12 : 0,
+      shakeY: screaming ? Math.cos(t * 42) * 8 : 0,
+      hands: "head"
+    });
+  }
+
+  window.addEventListener("hf-seek", (e) => renderAt(e.detail.time));
+  renderAt(0);
+
+  const tl = gsap.timeline({ paused: true });
+  tl.fromTo("#s3-dm", { scale: 0.8, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: "back.out(1.7)" }, 0.2);
+  tl.to("#s3-send", { scale: 1.15, duration: 0.28, repeat: 14, yoyo: true, ease: "sine.inOut" }, 0.8);
+  window.__timelines["scene3"] = tl;
+})();
+</script>
+</template>

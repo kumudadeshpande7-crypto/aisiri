@@ -1,0 +1,5 @@
+node_modules/
+.hyperframes/
+*.log
+out/*.mp4
+assets/audio/*_raw.wav
